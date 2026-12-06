@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAESAR LOCATION</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b10;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ padding:35px 18px;
+}
+.card{
+ max-width:430px;margin:35px auto;
+ background:#151923;border:1px solid #343c4b;
+ border-radius:20px;padding:28px 20px;
+}
+h1{color:#c18aff;font-size:27px}
+p{color:#bdc4d2;line-height:1.8}
+button{
+ width:100%;padding:16px;margin-top:14px;
+ border:0;border-radius:12px;
+ background:#9854df;color:white;
+ font-size:17px;font-weight:bold;
+}
+button:disabled{opacity:.5}
+#result{
+ display:none;margin-top:22px;
+ background:#0c111a;padding:18px;
+ border-radius:12px;line-height:2;
+ overflow-wrap:anywhere;
+}
+a{color:#c18aff}
+small{color:#929bad}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>👑 CAESAR LOCATION</h1>
+<p>مشاركة الموقع الجغرافي</p>
+<p>اضغط الزر أدناه واسمح للمتصفح بمشاركة موقعك حتى تظهر إحداثياتك.</p>
+
+<button id="locate" onclick="getLocation()">
+📍 تحديد موقعي
+</button>
+
+<div id="result">
+<strong>تم تحديد الموقع بنجاح</strong>
+<p id="coords"></p>
+<p id="accuracy"></p>
+<a id="map" target="_blank" rel="noopener">
+فتح الموقع على خرائط Google
+</a>
+<button onclick="shareLocation()">مشاركة الإحداثيات</button>
+</div>
+<p id="status"></p>
+<small>لا تتم مشاركة موقعك إلا بموافقتك.</small>
+</div>
+
+<script>
+let locationText = "";
+
+function getLocation(){
+ const status=document.getElementById("status");
+ if(!navigator.geolocation){
+  status.textContent="المتصفح لا يدعم تحديد الموقع";
+  return;
+ }
+ status.textContent="بانتظار موافقتك...";
+ navigator.geolocation.getCurrentPosition(
+  function(pos){
+   const lat=pos.coords.latitude;
+   const lon=pos.coords.longitude;
+   locationText=`خط العرض: ${lat}\nخط الطول: ${lon}`;
+   document.getElementById("coords").textContent=locationText;
+   document.getElementById("accuracy").textContent=
+    "دقة الموقع التقريبية: "+Math.round(pos.coords.accuracy)+" متر";
+   document.getElementById("map").href=
+    `https://www.google.com/maps?q=${lat},${lon}`;
+   document.getElementById("result").style.display="block";
+   status.textContent="تم تحديد موقعك.";
+  },
+  function(){
+   status.textContent="لم نتمكن من تحديد الموقع. تحقق من إذن الموقع وGPS.";
+  },
+  {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+ );
+}
+
+async function shareLocation(){
+ const text="إحداثياتي:\n"+locationText;
+ if(navigator.share){
+  try{await navigator.share({title:"موقعي",text:text});}
+  catch(e){}
+ }else{
+  try{
+   await navigator.clipboard.writeText(text);
+   alert("تم نسخ الإحداثيات");
+  }catch(e){
+   alert("تعذر النسخ");
+  }
+ }
+}
+</script>
+</body>
+</html>
